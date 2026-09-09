@@ -1,6 +1,6 @@
 import { observable } from '@legendapp/state'
 import { syncObservable } from '@legendapp/state/sync'
-import { ObservablePersistMMKV } from '@legendapp/state/persist-plugins/mmkv'
+import { PersistPlugin as ObservablePersistMMKV } from '@/lib/persist-plugin'
 import type { Settings } from './settings'
 import type { Bookmarks } from './bookmarks'
 import type { UserStylesSnapshot } from '@/lib/user-styles'

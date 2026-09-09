@@ -38,7 +38,26 @@ if (Notifications) {
 
 export const isMentionNotificationsAvailable = Boolean(Notifications && TaskManager && BackgroundTask)
 
-const storage = Platform.OS !== 'web' ? createMMKV({ id: 'mention-notifications' }) : null as unknown as MMKV
+const MMKV_NOOP: MMKV = {
+  getString: () => undefined,
+  getNumber: () => undefined,
+  getBoolean: () => false,
+  set: () => {},
+  delete: () => {},
+  contains: () => false,
+  getAllKeys: () => [],
+  deleteAll: () => {},
+} as unknown as MMKV
+
+let storage: MMKV
+try {
+  storage = Platform.OS !== 'web' ? createMMKV({ id: 'mention-notifications' }) : MMKV_NOOP
+} catch {
+  if (__DEV__) {
+    console.warn('[nora] MMKV unavailable for mention-notifications. Using in-memory stub.')
+  }
+  storage = MMKV_NOOP
+}
 const SEEN_KEY = 'seenIds'
 const LAST_POLL_KEY = 'lastPollMs'
 const LAST_BACKGROUND_POLL_KEY = 'lastBackgroundPollMs'
@@ -292,7 +311,9 @@ const pollFacebook = async (): Promise<PollResult> => {
   const merged: PollResult = { loggedIn: false, items: [], errors: [] }
   const profiles = getPollProfiles()
   const previousByProfile = loadFacebookCounts()
-  const results = await Promise.allSettled(profiles.map((profileId) => pollFacebookProfile(profileId, previousByProfile)))
+  const results = await Promise.allSettled(
+    profiles.map((profileId) => pollFacebookProfile(profileId, previousByProfile)),
+  )
   results.forEach((r, i) => {
     if (r.status === 'fulfilled') {
       merged.loggedIn = merged.loggedIn || r.value.loggedIn

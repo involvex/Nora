@@ -1,6 +1,6 @@
 import { observable } from '@legendapp/state'
 import { syncObservable } from '@legendapp/state/sync'
-import { ObservablePersistMMKV } from '@legendapp/state/persist-plugins/mmkv'
+import { PersistPlugin as ObservablePersistMMKV } from '@/lib/persist-plugin'
 
 export interface Bookmark {
   url: string

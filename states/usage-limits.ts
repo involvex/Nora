@@ -1,6 +1,6 @@
 import { observable, type Observable } from '@legendapp/state'
 import { syncObservable } from '@legendapp/state/sync'
-import { ObservablePersistMMKV } from '@legendapp/state/persist-plugins/mmkv'
+import { PersistPlugin as ObservablePersistMMKV } from '@/lib/persist-plugin'
 import { genId } from '@/lib/utils'
 import { todayKey, isLimitableUrl } from '@/lib/usage-limits'
 
@@ -34,7 +34,7 @@ interface Store extends UsageLimitsStore {
 
 const MAX_DAYS = 14
 
-const pruneRecord = <T,>(record: Record<string, T>, keepDays: number) => {
+const pruneRecord = <T>(record: Record<string, T>, keepDays: number) => {
   const keys = Object.keys(record).sort()
   if (keys.length <= keepDays) return record
   const drop = keys.slice(0, keys.length - keepDays)

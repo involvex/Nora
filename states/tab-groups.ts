@@ -1,5 +1,5 @@
 import { observable, type Observable } from '@legendapp/state'
-import { ObservablePersistMMKV } from '@legendapp/state/persist-plugins/mmkv'
+import { PersistPlugin as ObservablePersistMMKV } from '@/lib/persist-plugin'
 import { syncObservable } from '@legendapp/state/sync'
 import {
   addTabToGroup,

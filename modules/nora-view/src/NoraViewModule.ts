@@ -16,4 +16,29 @@ declare class NoraViewModule extends NativeModule {
   getTranslationSupportedLanguages(): Promise<string[]>
 }
 
-export default requireNativeModule<NoraViewModule>('NoraView')
+const NoraViewStub = {
+  clearProfileData: async () => {},
+  clearHostData: async () => {},
+  getCookies: async () => '',
+  getProfileCookies: async () => [],
+  openExternalUrl: async () => false,
+  setSettings: () => {},
+  setBlocklist: () => {},
+  setLocaleStrings: () => {},
+  translateText: async (text: string) => ({ text, sourceLanguage: undefined }),
+  getTranslationSupportedLanguages: async () => [] as string[],
+  addListener: () => ({ remove: () => {} }),
+  removeListeners: () => {},
+} as unknown as NoraViewModule
+
+let NoraViewNative: NoraViewModule
+try {
+  NoraViewNative = requireNativeModule<NoraViewModule>('NoraView')
+} catch {
+  if (__DEV__) {
+    console.warn('[nora] NoraView native module unavailable. Using stub.')
+  }
+  NoraViewNative = NoraViewStub
+}
+
+export default NoraViewNative

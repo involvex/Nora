@@ -1,6 +1,6 @@
 import { observable, type Observable } from '@legendapp/state'
 import { syncObservable } from '@legendapp/state/sync'
-import { ObservablePersistMMKV } from '@legendapp/state/persist-plugins/mmkv'
+import { PersistPlugin as ObservablePersistMMKV } from '@/lib/persist-plugin'
 import { genId } from '@/lib/utils'
 
 export const DECK_VIEW_ID = 'deck'
@@ -267,7 +267,8 @@ export const savedViews$: Observable<Store> = observable<Store>({
             )
           : slotTabIds.map((tabId) => (tabId && closedTabIdSet.has(tabId) ? null : tabId))
       const changed =
-        nextSlotTabIds.length !== slotTabIds.length || nextSlotTabIds.some((tabId, index) => tabId !== slotTabIds[index])
+        nextSlotTabIds.length !== slotTabIds.length ||
+        nextSlotTabIds.some((tabId, index) => tabId !== slotTabIds[index])
       if (changed) {
         savedView$.slotTabIds.set(nextSlotTabIds)
       }

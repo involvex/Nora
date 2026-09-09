@@ -1,6 +1,6 @@
 import { observable } from '@legendapp/state'
 import { syncObservable } from '@legendapp/state/sync'
-import { ObservablePersistMMKV } from '@legendapp/state/persist-plugins/mmkv'
+import { PersistPlugin as ObservablePersistMMKV } from '@/lib/persist-plugin'
 import { BLOCKLIST_SOURCE_IDS, BlocklistSnapshot, BlocklistSourceCache } from '@/lib/blocklist/types'
 
 const BLOCKLIST_SCHEMA_VERSION = 1
@@ -15,8 +15,12 @@ function createSources() {
   return {
     easylist: createSource('https://easylist.to/easylist/easylist.txt'),
     easyprivacy: createSource('https://easylist.to/easylist/easyprivacy.txt'),
-    braveFirstparty: createSource('https://raw.githubusercontent.com/brave/adblock-lists/master/brave-lists/brave-firstparty.txt'),
-    braveFirstpartyRegional: createSource('https://raw.githubusercontent.com/brave/adblock-lists/master/brave-lists/brave-firstparty-regional.txt'),
+    braveFirstparty: createSource(
+      'https://raw.githubusercontent.com/brave/adblock-lists/master/brave-lists/brave-firstparty.txt',
+    ),
+    braveFirstpartyRegional: createSource(
+      'https://raw.githubusercontent.com/brave/adblock-lists/master/brave-lists/brave-firstparty-regional.txt',
+    ),
   }
 }
 
@@ -33,7 +37,7 @@ export function normalizeBlocklist<T extends Partial<BlocklistSnapshot> | undefi
   // (e.g. snapshots saved before the `enabled` toggle existed).
   const enabled = typeof data.enabled === 'boolean' ? data.enabled : true
   const hasSnapshot = typeof data.hasSnapshot === 'boolean' ? data.hasSnapshot : false
-  const phase = data.phase === 'fetching' ? (hasSnapshot ? 'ready' : 'idle') : (data.phase || 'idle')
+  const phase = data.phase === 'fetching' ? (hasSnapshot ? 'ready' : 'idle') : data.phase || 'idle'
   const revision = typeof data.revision === 'number' ? data.revision : 0
   const lastUpdatedAt = typeof data.lastUpdatedAt === 'number' ? data.lastUpdatedAt : undefined
   const lastError = typeof data.lastError === 'string' ? data.lastError : undefined

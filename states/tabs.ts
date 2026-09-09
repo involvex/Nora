@@ -1,6 +1,6 @@
 import { observable, type Observable } from '@legendapp/state'
 import { syncObservable } from '@legendapp/state/sync'
-import { ObservablePersistMMKV } from '@legendapp/state/persist-plugins/mmkv'
+import { PersistPlugin as ObservablePersistMMKV } from '@/lib/persist-plugin'
 import { genId } from '@/lib/utils'
 import { ui$ } from './ui'
 import { settings$ } from './settings'
@@ -181,7 +181,9 @@ const getClosePreferredTabIds = (availableTabIds: string[]) => {
   }
 
   const availableTabIdSet = new Set(availableTabIds)
-  return activeView.slotTabIds.filter((tabId): tabId is string => typeof tabId === 'string' && availableTabIdSet.has(tabId))
+  return activeView.slotTabIds.filter(
+    (tabId): tabId is string => typeof tabId === 'string' && availableTabIdSet.has(tabId),
+  )
 }
 
 const recordAutoProfile = (profileId?: string) => {
@@ -308,7 +310,12 @@ export const tabs$: Observable<Store> = observable<Store>({
           if (existingTabIndex !== -1) {
             tabs$.setActiveTabIndex(existingTabIndex, 'open')
             const existingTab = tabs[existingTabIndex]
-            if (existingTab && options?.source === 'child' && options.parentTabId && options.parentTabId !== existingTab.id) {
+            if (
+              existingTab &&
+              options?.source === 'child' &&
+              options.parentTabId &&
+              options.parentTabId !== existingTab.id
+            ) {
               childBackParentByTabId[existingTab.id] = options.parentTabId
             }
             if (existingTab && shouldResolveTabUrlAsAutoProfile(existingTab)) {
@@ -427,7 +434,9 @@ export const tabs$: Observable<Store> = observable<Store>({
     if (removedTabIds.length) {
       const removedTabIdSet = new Set(removedTabIds)
       const remainingTabs = tabs.filter((tab) => !matchesProfile(tab?.profile))
-      const nextOrders = Object.fromEntries(Object.entries(tabs$.orders.get()).filter(([tabId]) => !removedTabIdSet.has(tabId)))
+      const nextOrders = Object.fromEntries(
+        Object.entries(tabs$.orders.get()).filter(([tabId]) => !removedTabIdSet.has(tabId)),
+      )
 
       tabs$.orders.set(nextOrders)
       tabs$.tabs.set(remainingTabs.length ? remainingTabs : [{ id: genId(), url: '' }])
@@ -437,7 +446,12 @@ export const tabs$: Observable<Store> = observable<Store>({
 
       const activeDeleted = activeTabId != null && removedTabIdSet.has(activeTabId)
       const nextTabs = tabs$.tabs.get()
-      const nextActiveIndex = activeDeleted ? 0 : Math.max(0, nextTabs.findIndex((tab) => tab.id === activeTabId))
+      const nextActiveIndex = activeDeleted
+        ? 0
+        : Math.max(
+            0,
+            nextTabs.findIndex((tab) => tab.id === activeTabId),
+          )
       tabs$.activeTabIndex.set(nextActiveIndex)
       if (activeDeleted) {
         ui$.webview.set(undefined)
@@ -529,7 +543,10 @@ export const tabs$: Observable<Store> = observable<Store>({
       const group = tabGroups$.groups.get().find((currentGroup) => currentGroup?.id === groupId)!
       if (group.layout === 'grid-4') {
         const targetSlot =
-          typeof groupSlotIndex === 'number' && groupSlotIndex >= 0 && groupSlotIndex < group.tabIds.length && !group.tabIds[groupSlotIndex]
+          typeof groupSlotIndex === 'number' &&
+          groupSlotIndex >= 0 &&
+          groupSlotIndex < group.tabIds.length &&
+          !group.tabIds[groupSlotIndex]
             ? groupSlotIndex
             : group.tabIds.findIndex((slotTabId) => !slotTabId)
         if (targetSlot !== -1) {
@@ -565,7 +582,7 @@ export const tabs$: Observable<Store> = observable<Store>({
       return tabs$.openTab(url)
     }
     const targetIndex = index ?? tabs$.activeTabIndex.get()
-      const tab$ = tabs$.tabs[targetIndex]
+    const tab$ = tabs$.tabs[targetIndex]
     const tab = tab$.get()
     if (tab) {
       const previousUrl = tab$.url.get()
@@ -700,7 +717,8 @@ syncObservable(tabs$, {
             })
           if (!data.tabs.length) {
             data.tabs = [{ id: genId(), url: '' }]
-          }          if (typeof data.activeTabIndex !== 'number' || data.activeTabIndex < 0) {
+          }
+          if (typeof data.activeTabIndex !== 'number' || data.activeTabIndex < 0) {
             data.activeTabIndex = 0
           }
           if (data.activeTabIndex >= data.tabs.length) {

@@ -1,6 +1,6 @@
 import { observable, type Observable } from '@legendapp/state'
 import { syncObservable } from '@legendapp/state/sync'
-import { ObservablePersistMMKV } from '@legendapp/state/persist-plugins/mmkv'
+import { PersistPlugin as ObservablePersistMMKV } from '@/lib/persist-plugin'
 import { genId } from '@/lib/utils'
 import { normalizeXHomeTimeline, type XHomeTimeline } from '@/lib/settings/twitter'
 import { normalizeI18nLanguage, type SupportedI18nLanguage } from '@/lib/i18n'

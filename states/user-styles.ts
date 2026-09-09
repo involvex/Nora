@@ -1,6 +1,6 @@
 import { observable } from '@legendapp/state'
 import { syncObservable } from '@legendapp/state/sync'
-import { ObservablePersistMMKV } from '@legendapp/state/persist-plugins/mmkv'
+import { PersistPlugin as ObservablePersistMMKV } from '@/lib/persist-plugin'
 import { settings$ } from '@/states/settings'
 import {
   builtinUserScriptIds,
@@ -159,8 +159,7 @@ export const userStyles$ = observable<Store>({
 })
 
 export const getUserStylesSnapshot = (value: Partial<Store> | undefined = userStyles$.get()): UserStylesSnapshot => ({
-  schemaVersion:
-    typeof value?.schemaVersion === 'number' ? value.schemaVersion : USER_STYLES_SCHEMA_VERSION,
+  schemaVersion: typeof value?.schemaVersion === 'number' ? value.schemaVersion : USER_STYLES_SCHEMA_VERSION,
   builtins: builtinUserStyleIds.reduce(
     (acc, id) => {
       acc[id] = {
